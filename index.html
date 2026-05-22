@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Snapchat Magical Gallery</title>
+
+<style>
+
+/* =======================================================
+   BODY
+======================================================= */
+
+body{
+    margin:0;
+    padding:0;
+    background:#FFFC00;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    overflow:hidden;
+    position:relative;
+}
+
+/* FUNDO */
+
+.ghost-bg-animated{
+    position:absolute;
+    inset:0;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23000000"><path d="M12 2a10 10 0 0 0-10 10c0 4 3 7 7 8v2a1 1 0 0 0 2 0v-2c3-.2 6-2 7-5 1-2.5 1.5-6-2-8-1-1.2-2.5-2-4-2z"/></svg>');
+    background-size:60px;
+    opacity:.15;
+    animation:ghostFloat 25s linear infinite;
+}
+
+@keyframes ghostFloat{
+    0%{background-position:0 0;}
+    100%{background-position:100% 100%;}
+}
+
+/* =======================================================
+   CONTAINER
+======================================================= */
+
+.container{
+    position:relative;
+    width:92vw;
+    height:52vw;
+    max-width:960px;
+    max-height:540px;
+    background:#000;
+    overflow:hidden;
+    border-radius:40px;
+    border:14px solid #1a1a1a;
+    box-shadow:0 45px 100px rgba(0,0,0,.7);
+}
+
+.container::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:25%;
+    height:50%;
+    width:22px;
+    background:#1a1a1a;
+    border-radius:0 18px 18px 0;
+    z-index:100;
+}
+
+/* =======================================================
+   VIDEO
+======================================================= */
+
+video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transform:scaleX(-1);
+    background:#222;
+}
+
+/* =======================================================
+   OVERLAY
+======================================================= */
+
+.magical-glow-overlay{
+    position:absolute;
+    inset:0;
+    z-index:5;
+    pointer-events:none;
+    box-shadow:inset 0 0 60px rgba(255,252,0,.6);
+    background:
+    radial-gradient(circle at 10% 50%,rgba(255,252,0,.35),transparent 40%),
+    radial-gradient(circle at 90% 50%,rgba(255,252,0,.35),transparent 40%);
+}
+
+.aurora-wave{
+    position:absolute;
+    width:150px;
+    height:120%;
+    background:linear-gradient(to bottom,transparent,rgba(255,255,255,.4),transparent);
+    filter:blur(20px);
+    opacity:.6;
+    z-index:6;
+    animation:waveMotion 6s ease-in-out infinite alternate;
+}
+
+.wave-left{
+    left:-50px;
+    top:-10%;
+    transform:rotate(15deg);
+}
+
+.wave-right{
+    right:-50px;
+    top:-10%;
+    transform:rotate(-15deg);
+    animation-delay:-3s;
+}
+
+@keyframes waveMotion{
+    0%{
+        transform:translateY(-5%) scaleX(.8) rotate(10deg);
+    }
+    100%{
+        transform:translateY(5%) scaleX(1.2) rotate(20deg);
+    }
+}
+
+.sparkle{
+    position:absolute;
+    color:#fff;
+    font-size:24px;
+    z-index:7;
+    animation:sparkleBlink 2s infinite ease-in-out;
+    text-shadow:0 0 10px rgba(255,255,255,1);
+}
+
+.s1{top:15%;left:18%;}
+.s2{bottom:20%;left:12%;}
+.s3{top:12%;right:14%;}
+.s4{bottom:25%;right:18%;}
+
+@keyframes sparkleBlink{
+    0%,100%{
+        transform:scale(.6);
+        opacity:.4;
+    }
+    50%{
+        transform:scale(1.2);
+        opacity:1;
+    }
+}
+
+/* =======================================================
+   HEADER
+======================================================= */
+
+.snap-header{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:75px;
+    padding:15px 35px 0 50px;
+    box-sizing:border-box;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    z-index:10;
+}
+
+.icon-btn{
+    width:42px;
+    height:42px;
+    background:rgba(255,255,255,.28);
+    backdrop-filter:blur(12px);
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.icon-btn:hover{
+    transform:scale(1.1);
+}
+
+.icon-btn svg{
+    width:22px;
+    height:22px;
+    fill:#fff;
+}
+
+.header-actions{
+    display:flex;
+    gap:15px;
+}
+
+/* =======================================================
+   MENUS
+======================================================= */
+
+.floating-menu{
+    position:absolute;
+    top:70px;
+    background:rgba(0,0,0,.85);
+    backdrop-filter:blur(15px);
+    border-radius:14px;
+    padding:8px;
+    z-index:40;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    opacity:0;
+    transform:translateY(-10px);
+    pointer-events:none;
+    transition:.25s;
+}
+
+.floating-menu.open{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+}
+
+#effects-menu{
+    left:50px;
+    width:170px;
+}
+
+#quality-menu{
+    right:35px;
+    width:170px;
+}
+
+.menu-opt{
+    background:transparent;
+    border:none;
+    color:#f0f0f0;
+    padding:10px;
+    font-size:12px;
+    font-weight:bold;
+    text-align:left;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+.menu-opt:hover,
+.menu-opt.active{
+    background:#FFFC00;
+    color:#000;
+}
+
+/* =======================================================
+   SHUTTER
+======================================================= */
+
+.shutter-zone{
+    position:absolute;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:15;
+}
+
+.capture-btn{
+    width:76px;
+    height:76px;
+    border-radius:50%;
+    border:5px solid #fff;
+    cursor:pointer;
+    position:relative;
+}
+
+.capture-btn::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border-radius:50%;
+    background:#fff;
+}
+
+/* =======================================================
+   FLASH
+======================================================= */
+
+.flash-effect::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:#fff;
+    z-index:90;
+    animation:flash .35s ease-out forwards;
+}
+
+@keyframes flash{
+    0%{opacity:1;}
+    100%{opacity:0;}
+}
+
+/* =======================================================
+   FULLSCREEN VIEWER
+======================================================= */
+
+.fullscreen-viewer{
+    position:absolute;
+    inset:0;
+    background:#000;
+    z-index:90;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    pointer-events:none;
+    transition:.3s;
+}
+
+.fullscreen-viewer.open{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.fullscreen-viewer img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.back-btn{
+    position:absolute;
+    top:20px;
+    right:30px;
+    background:rgba(0,0,0,.5);
+    color:#fff;
+    border:none;
+    padding:12px 22px;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+/* =======================================================
+   GALERIA POLAROID
+======================================================= */
+
+.folder-gallery{
+    position:absolute;
+    inset:0;
+    background:
+    radial-gradient(circle at top,rgba(255,252,0,.15),transparent 40%),
+    linear-gradient(135deg,#0b0b0b,#111,#1a1a1a);
+    z-index:80;
+    opacity:0;
+    pointer-events:none;
+    transition:.35s;
+    overflow-y:auto;
+    padding:100px 30px 40px;
+    box-sizing:border-box;
+}
+
+.folder-gallery.open{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+    gap:35px;
+}
+
+.polaroid{
+    background:#fff;
+    padding:10px 10px 25px;
+    border-radius:6px;
+    box-shadow:0 12px 30px rgba(0,0,0,.5);
+    transform:rotate(calc(var(--r) * 1deg));
+    animation:floatPolaroid 5s ease-in-out infinite;
+    transition:.3s;
+}
+
+.polaroid:hover{
+    transform:scale(1.08) rotate(0deg);
+}
+
+.polaroid img{
+    width:100%;
+    height:180px;
+    object-fit:cover;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+.polaroid span{
+    display:block;
+    text-align:center;
+    margin-top:10px;
+    color:#111;
+    font-weight:bold;
+    font-size:13px;
+}
+
+.gallery-topbar{
+    position:fixed;
+    top:15px;
+    left:50%;
+    transform:translateX(-50%);
+    width:calc(100% - 80px);
+    max-width:850px;
+    height:60px;
+    border-radius:18px;
+    background:rgba(255,255,255,.1);
+    backdrop-filter:blur(18px);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 25px;
+    z-index:100;
+}
+
+.gallery-title{
+    color:#fff;
+    font-size:20px;
+    font-weight:700;
+}
+
+.close-gallery{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    font-size:22px;
+    cursor:pointer;
+}
+
+.close-gallery:hover{
+    background:#FFFC00;
+    color:#000;
+}
+
+@keyframes floatPolaroid{
+    0%{
+        transform:translateY(0px) rotate(calc(var(--r) * 1deg));
+    }
+    50%{
+        transform:translateY(-10px) rotate(calc(var(--r) * 1deg));
+    }
+    100%{
+        transform:translateY(0px) rotate(calc(var(--r) * 1deg));
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="ghost-bg-animated"></div>
+
+<div class="container" id="app-container">
+
+    <div class="magical-glow-overlay"></div>
+    <div class="aurora-wave wave-left"></div>
+    <div class="aurora-wave wave-right"></div>
+
+    <div class="sparkle s1">✦</div>
+    <div class="sparkle s2">✧</div>
+    <div class="sparkle s3">✦</div>
+    <div class="sparkle s4">✧</div>
+
+    <!-- HEADER -->
+
+    <div class="snap-header">
+
+        <div class="icon-btn" id="profile-btn">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2a9 9 0 0 0-9 9c0 3.6 2.5 6.6 6 7.4V20a2 2 0 0 0 4 0v-1.6c3.5-.8 6-3.8 6-7.4a9 9 0 0 0-9-9z"/>
+            </svg>
+        </div>
+
+        <div class="header-actions">
+
+            <div class="icon-btn" id="folder-toggle">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+                </svg>
+            </div>
+
+            <div class="icon-btn" id="settings-toggle">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 15.6c-1.98 0-3.6-1.62-3.6-3.6S10.02 8.4 12 8.4s3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MENUS -->
+
+    <div class="floating-menu" id="effects-menu">
+
+        <button class="menu-opt" data-filter="none">Sem filtro</button>
+
+        <button class="menu-opt" data-filter="contrast(1.2) brightness(1.15) sepia(0.2)">
+            Warm Gold
+        </button>
+
+        <button class="menu-opt" data-filter="grayscale(1) contrast(1.2)">
+            Cyber P&B
+        </button>
+
+        <button class="menu-opt" data-filter="hue-rotate(130deg) saturate(1.5)">
+            Neon Matrix
+        </button>
+
+        <button class="menu-opt" data-filter="hue-rotate(250deg) saturate(2)">
+            Galaxy Dream
+        </button>
+
+        <button class="menu-opt" data-filter="contrast(1.5) saturate(2) hue-rotate(-30deg)">
+            Fire Glow
+        </button>
+
+        <button class="menu-opt" data-filter="blur(1px) brightness(1.3)">
+            Soft Angel
+        </button>
+
+        <button class="menu-opt" data-filter="invert(1)">
+            Negative Retro
+        </button>
+
+    </div>
+
+    <div class="floating-menu" id="quality-menu">
+
+        <button class="menu-opt" data-res="low">
+            Baixa
+        </button>
+
+        <button class="menu-opt active" data-res="medium">
+            Média
+        </button>
+
+        <button class="menu-opt" data-res="high">
+            Alta
+        </button>
+
+    </div>
+
+    <!-- VIDEO -->
+
+    <video id="webcam" autoplay playsinline></video>
+
+    <!-- BOTÃO -->
+
+    <div class="shutter-zone">
+        <div class="capture-btn" id="shutter"></div>
+    </div>
+
+    <!-- VISUALIZADOR -->
+
+    <div class="fullscreen-viewer" id="viewer-modal">
+
+        <button class="back-btn" id="back-from-viewer">
+            ‹ Voltar
+        </button>
+
+        <img id="viewer-img">
+
+    </div>
+
+    <!-- GALERIA -->
+
+    <div class="folder-gallery" id="folder-gallery">
+
+        <div class="gallery-topbar">
+
+            <div class="gallery-title">
+                ✨ Memories Gallery
+            </div>
+
+            <button class="close-gallery" id="close-gallery">
+                ×
+            </button>
+
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+const video = document.getElementById('webcam');
+const shutterButton = document.getElementById('shutter');
+const appContainer = document.getElementById('app-container');
+
+const profileBtn = document.getElementById('profile-btn');
+const effectsMenu = document.getElementById('effects-menu');
+
+const settingsToggle = document.getElementById('settings-toggle');
+const qualityMenu = document.getElementById('quality-menu');
+
+const folderToggle = document.getElementById('folder-toggle');
+
+const viewerModal = document.getElementById('viewer-modal');
+const viewerImg = document.getElementById('viewer-img');
+const backFromViewer = document.getElementById('back-from-viewer');
+
+const folderGallery = document.getElementById('folder-gallery');
+const galleryGrid = document.getElementById('gallery-grid');
+const closeGallery = document.getElementById('close-gallery');
+
+let currentFilter = "none";
+let photoQuality = "medium";
+
+/* CAMERA */
+
+async function startCamera(){
+
+    try{
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+
+            video:{
+                width:1280,
+                height:720,
+                facingMode:"user"
+            },
+
+            audio:false
+
+        });
+
+        video.srcObject = stream;
+
+    }catch(err){
+
+        console.log(err);
+
+    }
+
+}
+
+/* CAPTURA */
+
+shutterButton.addEventListener('click',(e)=>{
+
+    e.stopPropagation();
+
+    appContainer.classList.add('flash-effect');
+
+    setTimeout(()=>{
+        appContainer.classList.remove('flash-effect');
+    },350);
+
+    const canvas = document.createElement('canvas');
+
+    let w = 640;
+    let h = 480;
+
+    if(photoQuality === "low"){
+        w = 320;
+        h = 240;
+    }
+
+    if(photoQuality === "high"){
+        w = 1920;
+        h = 1080;
+    }
+
+    canvas.width = w;
+    canvas.height = h;
+
+    const ctx = canvas.getContext('2d');
+
+    ctx.translate(canvas.width,0);
+    ctx.scale(-1,1);
+
+    ctx.filter = currentFilter;
+
+    ctx.drawImage(video,0,0,w,h);
+
+    const imgData = canvas.toDataURL('image/png');
+
+    addPolaroid(imgData);
+
+});
+
+/* GALERIA */
+
+function addPolaroid(data){
+
+    const card = document.createElement('div');
+
+    card.classList.add('polaroid');
+
+    card.style.setProperty('--r',Math.floor(Math.random()*12-6));
+
+    const img = document.createElement('img');
+
+    img.src = data;
+
+    img.addEventListener('click',()=>{
+
+        viewerImg.src = data;
+
+        viewerModal.classList.add('open');
+
+    });
+
+    const caption = document.createElement('span');
+
+    caption.innerText = 'SNAP MEMORY';
+
+    card.appendChild(img);
+
+    card.appendChild(caption);
+
+    galleryGrid.prepend(card);
+
+}
+
+/* ABRIR GALERIA */
+
+folderToggle.addEventListener('click',(e)=>{
+
+    e.stopPropagation();
+
+    folderGallery.classList.add('open');
+
+});
+
+/* FECHAR */
+
+closeGallery.addEventListener('click',()=>{
+
+    folderGallery.classList.remove('open');
+
+});
+
+/* VOLTAR FOTO */
+
+backFromViewer.addEventListener('click',()=>{
+
+    viewerModal.classList.remove('open');
+
+});
+
+/* MENUS */
+
+profileBtn.addEventListener('click',(e)=>{
+
+    e.stopPropagation();
+
+    qualityMenu.classList.remove('open');
+
+    effectsMenu.classList.toggle('open');
+
+});
+
+settingsToggle.addEventListener('click',(e)=>{
+
+    e.stopPropagation();
+
+    effectsMenu.classList.remove('open');
+
+    qualityMenu.classList.toggle('open');
+
+});
+
+/* FILTROS */
+
+document.querySelectorAll('#effects-menu .menu-opt')
+.forEach(opt=>{
+
+    opt.addEventListener('click',()=>{
+
+        currentFilter = opt.getAttribute('data-filter');
+
+        video.style.filter = currentFilter;
+
+        effectsMenu.classList.remove('open');
+
+    });
+
+});
+
+/* QUALIDADE */
+
+document.querySelectorAll('#quality-menu .menu-opt')
+.forEach(opt=>{
+
+    opt.addEventListener('click',()=>{
+
+        document.querySelectorAll('#quality-menu .menu-opt')
+        .forEach(o=>o.classList.remove('active'));
+
+        opt.classList.add('active');
+
+        photoQuality = opt.getAttribute('data-res');
+
+        qualityMenu.classList.remove('open');
+
+    });
+
+});
+
+/* FECHAR MENUS */
+
+appContainer.addEventListener('click',()=>{
+
+    effectsMenu.classList.remove('open');
+
+    qualityMenu.classList.remove('open');
+
+});
+
+/* START */
+
+window.addEventListener('DOMContentLoaded',startCamera);
+
+</script>
+
+</body>
+</html>
